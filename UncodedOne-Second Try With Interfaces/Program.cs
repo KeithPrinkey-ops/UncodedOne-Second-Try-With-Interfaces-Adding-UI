@@ -145,7 +145,8 @@ using UncodedOne_Second_Try_With_Interfaces;
         //create a new UberConsole
         UberConsole uberConsole = new UberConsole();
 
-        battle.RunBattle();
+        //THIS LINE HAS TO NOT RUN TO AVOID A CONTINUOUS LOOP IN MY PROGRAM
+        //battle.RunBattle();
 
         //display text in red when a new wave of monsters appears.
         if (battleNumber < monsterParties.Count - 1)

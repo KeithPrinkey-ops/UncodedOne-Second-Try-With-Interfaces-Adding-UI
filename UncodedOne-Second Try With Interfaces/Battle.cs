@@ -32,7 +32,7 @@ public class Battle
     //restrict writes to this property to inside the Battle class only by making its setter private.
     public Character CurrentCharacter { get; private set; }
 
-    public Character NextCharacter { get; private set; }
+    public Character FirstCharacter { get; private set; }
 
     //events
     //this is an event with a parameter, which is why <Character> is written below.
@@ -59,45 +59,61 @@ public class Battle
     //NEW CODE WRITTEN 12/23/2026
     //goal: break RunBattle() method into smaller methods responsible for managing individual turns
     //rather than continuously executing the entire battle.
-    //when RunIndividualTurn is called, it takes a character, makes it that character's turn,
-    //and then performs some TBD actions, then makes that it no longer that character's turn.
-    public void RunIndividualTurn(Character currentCharacter)
+    public void StartIndividualTurn(Character firstCharacter)
     {
-        currentCharacter.IsTurn = true;
+        //starts battle - select first character
+        //starts turn
+        //announces whose turn it is
+        //get a button handler
+        //handler performs chosen action, then requests turn completion
+        //completes turn should be separate method
+        //get next character for next turn
+
+        //check if currentCharacter is null. If it's not null, make it their turn.
+        if (firstCharacter == null)
+        {
+            return;
+        }
 
         //assign the passed in character to the CurrentCharacter property
-        CurrentCharacter = currentCharacter;
+        //this means store the supplied character in the battle's CurrentCharacter property.
+        CurrentCharacter = firstCharacter;
+
+        CurrentCharacter.IsTurn = true;
 
         //FIRES the event of the characters turn changing
-        CharacterTurnChanged(currentCharacter);
+        //? ensures there's an actual character and not null. Stops a null exception.
+        //if there is a character, it makes it the currentCharacter
+        CharacterTurnChanged?.Invoke(firstCharacter);
 
         //how does this method know which button the player clicked?
         //by listening to which button the human played clicked?
-
     }
-    public void StartBattle()
+    public void StartBattle(Battle battle)
     {
-        Character? firstCharacter = GetStartingCharacter();
-        RunIndividualTurn(firstCharacter);
-    }
+        var firstCharacter = GetStartingCharacter();
 
-    public Character? GetStartingCharacter()
-    {
-        _currentIndex = 0;
-        return Heroes.Characters.First();
-    }
-    public Character? GetNextCharacter(Character character)
-    {
-
-        //stay in bounds of the length of the List of Characters
-        if (_currentIndex + 1 < GetPartyFor(character).Characters.Count)
+        //check for battle being over. if not, start battle
+        if (!battle.IsOver)
         {
-            //get the next Character element in that party List
-            NextCharacter = GetPartyFor(character).Characters[_currentIndex + 1];
-            return NextCharacter;
+            return;
         }
-        return null;
+        //check that result - make sure firstCharacter is not null
+        if (firstCharacter == null)
+        {
+            return;
+        }
+
+        StartIndividualTurn(firstCharacter);
     }
+
+    //this method selects who goes first
+    public Character? GetStartingCharacter() //stops null exceptions with Character?
+    {
+        //return first hero
+        return Heroes.Characters[0];
+    }
+   
 
     public void RunBattle() 
     {
@@ -110,11 +126,8 @@ public class Battle
                     //track that it is this character's turn
                     character.IsTurn = true;
 
-
-
                     //before a character gets their turn, display the overall status of the battle.
 
-                    
                     //I always want the heroes battle status to print to console in the top left of the console
                     //with members of the Heroes party. I never want it to print monsters battle status in top left.              
                     /*
@@ -122,7 +135,6 @@ public class Battle
                     uberConsole.PrintMonstersBattleStatus(this);
                     */
                     
-
                     Console.WriteLine();
                     Console.WriteLine($"It is {character.CharacterName}'s turn...");
 
@@ -135,7 +147,6 @@ public class Battle
                     //into both ChooseAction and PerformAction so those methods can change the battle's current state.
                     
                     party.Player.ChooseAction(this, character).PerformAction(this, character);
-
 
                     character.IsTurn = false;
 

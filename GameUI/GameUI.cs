@@ -24,6 +24,7 @@ namespace GameUI
         public GameUI(Battle battle)
         {
             InitializeComponent();
+            //lblActionConfirmation.Text = "TEST";
             _battle = battle;
     
             //instantiate a new HumanPlayer object
@@ -39,18 +40,15 @@ namespace GameUI
 
         //NEW CODE WRITTEN 12/23/2026
         //attach the event CharacterTurnChanged to the method below.
-        private void HandleCharacterTurnChanged(Character currentCharacter)
+        private void HandleCharacterTurnChanged(Character firstCharacter)
         {
-            //end the current character's turn
-            currentCharacter.IsTurn = false;
-            lblActionConfirmation.Text = "Turn ended:" + $" {currentCharacter.CharacterName.ToString()}";
+            //announce the character's turn
+            lblActionConfirmation.Text = $"It is: {_battle.CurrentCharacter.CharacterName.ToString()} turn";
         }
 
         //UPDATE UI method
         public void UpdateUI()
         {
-            
-
             //this method should also update currentHP of ALL characters on the screen
             lblHero1CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
             lblHero2CurrentHP.Text = _battle.Heroes.Characters[1].CurrentHitPoints.ToString();
@@ -107,9 +105,9 @@ namespace GameUI
             UpdateUI(_battle);
             */
 
-            var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
-                    _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
-            attack.PerformAction(_battle, _battle.CurrentCharacter);
+            var attack = new AttackAction(_battle.FirstCharacter.StandardAttack,
+                    _battle.GetEnemyPartyFor(_battle.FirstCharacter).Characters[0]);
+            attack.PerformAction(_battle, _battle.FirstCharacter);
             
         }
 
@@ -125,10 +123,10 @@ namespace GameUI
             //now the DoNothing object needs to perform the action
             var doNothing = new DoNothingAction();
             //this method doesn't know about TrueProgrammer
-            doNothing.PerformAction(_battle, _battle.CurrentCharacter);
+            doNothing.PerformAction(_battle, _battle.FirstCharacter);
 
             //how do we reflect the text "{character.CharacterName} did NOTHING" in the UI?
-            lblCurrentCharacter.Text = _battle.CurrentCharacter.CharacterName.ToString() + " did NOTHING";
+            lblCurrentCharacter.Text = _battle.FirstCharacter.CharacterName.ToString() + " did NOTHING";
         }
 
         //this button performs an Equip action
@@ -138,7 +136,7 @@ namespace GameUI
             var equip = new EquipGearAction();
 
             //have the equip action call perform action to perform it
-            equip.PerformAction(_battle, _battle.CurrentCharacter);
+            equip.PerformAction(_battle, _battle.FirstCharacter);
 
             //to reflect the character equipping gear, the equipped item's name goes in brackets
             //next to the character's name. leave this for later...

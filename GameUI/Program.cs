@@ -32,15 +32,11 @@ namespace GameUI
 
             //GAME EXECUTION
             //StartBattle() calls RunIndividualTurn() on the first character 
-            battle.StartBattle();
+            battle.StartBattle(battle);
 
             //<listen for which button is clicked>
             //<execute that button's logic>
             newGame.UpdateUI();
-
-            //<go to the next character in the party>
-            battle.GetNextCharacter(battle.NextCharacter);
-            battle.RunIndividualTurn(battle.NextCharacter);
         
             Application.Run(newGame);
             //NOTHING BELOW APPLICATION.RUN WILL EXECUTE UNTIL THE GAMEUI WINDOW CLOSES.
