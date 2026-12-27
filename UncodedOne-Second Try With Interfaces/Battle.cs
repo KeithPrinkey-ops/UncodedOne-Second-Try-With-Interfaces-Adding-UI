@@ -4,10 +4,6 @@ using UncodedOne_Second_Try_With_Interfaces;
 public class Battle
 {
     //fields
-    private Character _currentCharacter;
-
-    private int _currentIndex;
-
     //properties
     public bool IsOver
     {
@@ -24,7 +20,6 @@ public class Battle
     public Party Monsters { get; }
     public List<Party> Parties { get; set; }
 
-
     //NEW CODE WRITTEN 12/23/2026
 
     //NEW PROPERTY FOR UI TO WORK:
@@ -36,12 +31,20 @@ public class Battle
 
     //events
     //this is an event with a parameter, which is why <Character> is written below.
-    //not all events have to have parameters and most use a pre-defined delegate type like
+    //not all events need parameters, and most use a pre-defined delegate type like
     //Action, which has no parameters.
     //but events can supply data as arguments to their listeners by using a delegate type that
     //includes parameters, like below. Where the delegate type is Action and the paramenter is Character.
     public event Action <Character> CharacterTurnChanged;
 
+    //NEW CODE WRITTEN 12/26/2026
+    //A WinForms Button.Click event uses the EventHandler delegate type for a Button.Click event.
+    public event EventHandler? AttackButtonClicked;
+    public event EventHandler? DoNothingButtonClicked;
+    public event EventHandler? EquipGearButtonClicked;
+
+
+    public event EventHandler? GearBasedAttackButtonClicked;
 
     //constructor
     public Battle(IPlayer player1, IPlayer player2, Party heroes, Party monsters)
@@ -59,23 +62,24 @@ public class Battle
     //NEW CODE WRITTEN 12/23/2026
     //goal: break RunBattle() method into smaller methods responsible for managing individual turns
     //rather than continuously executing the entire battle.
+    //STEPS:
+    //start battle and select first character. Done by StartBattle()
+    //start turn. Done by StartInvidualTurn()
+    //announces whose turn it is. Done by HandleCharacterTurnChanged() in GameUI class.
+    
+    //get a button handler
+    //handler performs chosen action, then requests turn completion
+    //completes turn should be separate method
+    //get next character for next turn
     public void StartIndividualTurn(Character firstCharacter)
     {
-        //starts battle - select first character
-        //starts turn
-        //announces whose turn it is
-        //get a button handler
-        //handler performs chosen action, then requests turn completion
-        //completes turn should be separate method
-        //get next character for next turn
-
         //check if currentCharacter is null. If it's not null, make it their turn.
         if (firstCharacter == null)
         {
             return;
         }
 
-        //assign the passed in character to the CurrentCharacter property
+        //assign the passed in character to the CurrentCharacter property.
         //this means store the supplied character in the battle's CurrentCharacter property.
         CurrentCharacter = firstCharacter;
 
@@ -83,18 +87,17 @@ public class Battle
 
         //FIRES the event of the characters turn changing
         //? ensures there's an actual character and not null. Stops a null exception.
-        //if there is a character, it makes it the currentCharacter
+        //if there is a character, it makes it the firstCharacter
         CharacterTurnChanged?.Invoke(firstCharacter);
-
-        //how does this method know which button the player clicked?
-        //by listening to which button the human played clicked?
     }
+
+    //NEW CODE WRITTEN 12/26/2026
     public void StartBattle(Battle battle)
     {
         var firstCharacter = GetStartingCharacter();
 
-        //check for battle being over. if not, start battle
-        if (!battle.IsOver)
+        //check for battle being over. if it is, return out of the method. If not, start battle.
+        if (battle.IsOver)
         {
             return;
         }
@@ -113,6 +116,39 @@ public class Battle
         //return first hero
         return Heroes.Characters[0];
     }
+
+    //this method completes a given character's turn
+    public void CompleteTurn(Battle battle)
+    {
+        //how does this method know which button the player clicked?
+        //by listening to which button the human played clicked.
+
+        //FIRES the event of the player clicking the Attack button
+        //because the Button.Click event is of type EventHandler, when we Invoke the
+        //AttackButtonClicked event, we must provide two arguments, since EventHandler delegate
+        //types take two parameters.
+        //Gemini AI recommended supply this and EventArgs.Empty as argument (I don't know why).
+        AttackButtonClicked?.Invoke(this, EventArgs.Empty);
+
+        //FIRES the event of the player clicking the DoNothing button
+        DoNothingButtonClicked?.Invoke(this, EventArgs.Empty);
+
+        //FIRES the event of player clicking the EquipGear button
+        EquipGearButtonClicked?.Invoke(this, EventArgs.Empty);
+
+        //FIRES the event of Gear Based Attack button being clicked
+        GearBasedAttackButtonClicked?.Invoke(this, EventArgs.Empty);
+
+        //change it to no longer this character's turn
+        battle.CurrentCharacter.IsTurn = false;
+    }
+
+    /*
+    public Character GetNextCharacter()
+    {
+
+    }
+    */
    
 
     public void RunBattle() 

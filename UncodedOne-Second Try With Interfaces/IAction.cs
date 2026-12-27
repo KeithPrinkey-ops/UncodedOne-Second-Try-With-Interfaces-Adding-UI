@@ -94,7 +94,6 @@ namespace UncodedOne_Second_Try_With_Interfaces
 
             //A Sword is at index 0 of heroes GearCollection to start the game.
 
-      
             //if a character equips gear but already has something equipped, the previously equipped gear
             //should move back to the party's shared inventory.
             if (character.EquippedGear != null) //check if gear is already equipped
@@ -112,7 +111,6 @@ namespace UncodedOne_Second_Try_With_Interfaces
             //remove the gear the character just equipped from the party's GearCollection (so other characters in that
             //party cannot incorrectly equip the same gear item
             battle.GetPartyFor(character).GearCollection.Remove(character.EquippedGear);
-
 
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine($"{character.CharacterName} equipped {character.EquippedGear.GearName}.");

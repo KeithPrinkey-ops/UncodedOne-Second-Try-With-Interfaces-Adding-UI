@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using UncodedOne_Second_Try_With_Interfaces;
 
 
@@ -25,21 +26,39 @@ namespace GameUI
             Party monsters = new Party();
             monsters.Characters.Add(new Skeleton(null));
 
+            //start game by adding a Sword to the heroes party in index 0 of GearCollection list.
+            //NOTE: for gear to work, I need to change the .CSV file so that's where gear is loaded from.
+            heroes.GearCollection.Add(new Sword()); //placeholder code
+
             Battle battle = new Battle(player1, player2, heroes, monsters);
 
             //NEW CODE WRITTEN 12/23/2026
             GameUI newGame = new GameUI(battle);
 
             //GAME EXECUTION
-            //StartBattle() calls RunIndividualTurn() on the first character 
+            //should this run inside a while loop, while the battle is not over?
+            //StartBattle() calls StartIndividualTurn() on the first character 
             battle.StartBattle(battle);
+
+            //instead of calling UpdateUI() below, have each
+            //Button click method fire UI after its logic runs.
+            //newGame.UpdateUI();
+
+            Application.Run(newGame);
+            //APPLICATION.RUN STARTS THE GAMEUI WINDOW
+
+            //button clicks happen after the window is already running...
+            //so CompleteTurn() method should be called after Application.Run
 
             //<listen for which button is clicked>
             //<execute that button's logic>
-            newGame.UpdateUI();
-        
-            Application.Run(newGame);
-            //NOTHING BELOW APPLICATION.RUN WILL EXECUTE UNTIL THE GAMEUI WINDOW CLOSES.
+
+            battle.CompleteTurn(battle);
+            //<character's turn has ended now>
+            //<go to the next character in the Party>
+            //battle.GetNextCharacter
+
+
         }
         //<unsubscribe from the event CharacterTurnChanged?>
 

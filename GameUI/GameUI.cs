@@ -17,16 +17,14 @@ namespace GameUI
         //fields
         private Battle _battle;
 
-
         //properties
-
         //constructor
         public GameUI(Battle battle)
         {
             InitializeComponent();
             //lblActionConfirmation.Text = "TEST";
             _battle = battle;
-    
+
             //instantiate a new HumanPlayer object
             HumanPlayer player = new HumanPlayer();
 
@@ -34,6 +32,23 @@ namespace GameUI
             //SUBSCRIBES the HandleCharacterTurnChanged method to the event
             //+= here is not doing math. += is the event subscription operator
             _battle.CharacterTurnChanged += HandleCharacterTurnChanged;
+
+            //NEW CODE WRITTEN 12/26/2026
+            //SUBSCRIBES the HandleButtonClicked method to the event
+            //_battle.AttackButtonClicked += HandleAttackButtonClicked;
+
+            //SUBSCRIBES the btnStandardAtk_Click to the button's Click event
+            _battle.AttackButtonClicked += btnStandardAtk_Click;
+
+            //SUBSCRIBES the btnDoNothing_Click method to the button's Click event
+            //do this by attaching the button's Click method to its Click event
+            _battle.DoNothingButtonClicked += btnDoNothing_Click;
+
+            //SUBSCRIBES the btnEquipGear_Click method to the EquipGearButtonClicked event
+            _battle.EquipGearButtonClicked += btnEquipGear_Click;
+
+            //SUBSCRIBES the btnGearBasedAttack_Click method to the GearBasedAttackButtonClicked event
+            _battle.GearBasedAttackButtonClicked += btnGearBasedAttack_Click;
         }
 
         //methods
@@ -43,7 +58,7 @@ namespace GameUI
         private void HandleCharacterTurnChanged(Character firstCharacter)
         {
             //announce the character's turn
-            lblActionConfirmation.Text = $"It is: {_battle.CurrentCharacter.CharacterName.ToString()} turn";
+            lblActionConfirmation.Text = $"It is {_battle.CurrentCharacter.CharacterName.ToString()}'s turn";
         }
 
         //UPDATE UI method
@@ -92,7 +107,7 @@ namespace GameUI
         }
 
         //Attack button
-        private void btnStandardAtk_Click(object sender, EventArgs e)
+        private void btnStandardAtk_Click(object? sender, EventArgs e)
         {
             //KEITH'S RECOMMENDED ATTACK BUTTON LOGIC (works)
             //use var for any atack
@@ -105,10 +120,11 @@ namespace GameUI
             UpdateUI(_battle);
             */
 
-            var attack = new AttackAction(_battle.FirstCharacter.StandardAttack,
-                    _battle.GetEnemyPartyFor(_battle.FirstCharacter).Characters[0]);
-            attack.PerformAction(_battle, _battle.FirstCharacter);
-            
+            var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
+                    _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
+            attack.PerformAction(_battle, _battle.CurrentCharacter);
+
+            UpdateUI();
         }
 
         private void lblCharacterIsTurn_Click(object sender, EventArgs e)
@@ -117,29 +133,36 @@ namespace GameUI
         }
 
         //this button performs a do nothing action by calling PerformAction
-        private void btnDoNothing_Click(object sender, EventArgs e)
+        private void btnDoNothing_Click(object? sender, EventArgs e)
         {
             //first, need to declare a variable and instantiate a new DoNothing action
             //now the DoNothing object needs to perform the action
             var doNothing = new DoNothingAction();
             //this method doesn't know about TrueProgrammer
-            doNothing.PerformAction(_battle, _battle.FirstCharacter);
+            doNothing.PerformAction(_battle, _battle.CurrentCharacter);
 
             //how do we reflect the text "{character.CharacterName} did NOTHING" in the UI?
-            lblCurrentCharacter.Text = _battle.FirstCharacter.CharacterName.ToString() + " did NOTHING";
+            lblCurrentCharacter.Text = _battle.CurrentCharacter.CharacterName.ToString() + " did NOTHING";
         }
 
         //this button performs an Equip action
-        private void btnEquip_Click(object sender, EventArgs e)
+        private void btnEquipGear_Click(object? sender, EventArgs e)
         {
             //first, we need to declare a variable and instantiate a new EquipAction object
             var equip = new EquipGearAction();
 
             //have the equip action call perform action to perform it
-            equip.PerformAction(_battle, _battle.FirstCharacter);
+            equip.PerformAction(_battle, _battle.CurrentCharacter);
 
             //to reflect the character equipping gear, the equipped item's name goes in brackets
             //next to the character's name. leave this for later...
+
+            UpdateUI();
+        }
+        private void btnGearBasedAttack_Click(object? sender, EventArgs e)
+        {
+            //FILL IN LATER
+            UpdateUI();
         }
     }
 }
