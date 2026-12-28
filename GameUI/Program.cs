@@ -15,6 +15,8 @@ namespace GameUI
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+            //GAME SETUP
             //create the players
             IPlayer player1 = new HumanPlayer();
             IPlayer player2 = new HumanPlayer();
@@ -32,7 +34,9 @@ namespace GameUI
 
             Battle battle = new Battle(player1, player2, heroes, monsters);
 
-            //NEW CODE WRITTEN 12/23/2026
+            //NEW CODE WRITTEN 12/27/2026
+            //battle.StartIndividualTurn(heroes.Characters[0]);
+
             GameUI newGame = new GameUI(battle);
 
             //GAME EXECUTION
@@ -46,21 +50,9 @@ namespace GameUI
 
             Application.Run(newGame);
             //APPLICATION.RUN STARTS THE GAMEUI WINDOW
-
             //button clicks happen after the window is already running...
-            //so CompleteTurn() method should be called after Application.Run
-
-            //<listen for which button is clicked>
-            //<execute that button's logic>
-            battle.SubmitPlayerAction(newGame.LastButtonClicked);
-
-            battle.CompleteTurn(battle);
-
-
-            //<character's turn has ended now>
-            //<go to the next character in the Party>
-            //battle.GetNextCharacter
-
+            //so SubmitPlayerAction() and CompleteTurn() methods should be called
+            //after Application.Run
 
         }
         //<unsubscribe from the event CharacterTurnChanged?>
@@ -68,3 +60,4 @@ namespace GameUI
 
     }
 }
+    

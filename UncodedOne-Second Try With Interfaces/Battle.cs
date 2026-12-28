@@ -27,8 +27,6 @@ public class Battle
     //restrict writes to this property to inside the Battle class only by making its setter private.
     public Character CurrentCharacter { get; private set; }
 
-    public Character FirstCharacter { get; private set; }
-
     //events
     //this is an event with a parameter, which is why <Character> is written below.
     //not all events need parameters, and most use a pre-defined delegate type like
@@ -76,40 +74,62 @@ public class Battle
     //and FIRES the corresponding event - DONE (SubmitPlayerAction)
     //handler performs chosen action, then main method requests turn completion.
     //completes turn should be separate method - DONE (CompleteTurn)
-    //get next character for next turn - IN PROGRESS (GetNextCharacter)
+    //advance to the next character's turn - Done (AdvanceTurn)
 
-    /*
-    public Character GetNextCharacter()
+    //Gemini AI wrote AdvanceTurn method below
+    public void AdvanceTurn(Character currentCharacter)
     {
+        if (currentCharacter != null)
+        {
+            currentCharacter.IsTurn = false;
+        }
 
+        Party currentParty = GetPartyFor(currentCharacter);
+        int index = currentParty.Characters.IndexOf(currentCharacter);
+
+        Character nextCharacter;
+        if (index >= 0 && index + 1 < currentParty.Characters.Count)
+        {
+            nextCharacter = currentParty.Characters[index + 1];
+        }
+        else
+        {
+            Party nextParty = currentParty == Heroes ? Monsters : Heroes;
+
+            if (nextParty.Characters.Count == 0) return;
+            nextCharacter = nextParty.Characters[0];
+        }
+        //Sets CurrentCharacter, IsTurn, and fires CharacterTurnChanged
+        StartIndividualTurn(nextCharacter); 
     }
-    */
 
 
-    public void SubmitPlayerAction(ButtonActionType lastButtonClicked)
+    public void SubmitPlayerAction(ButtonActionType lastButtonClicked, Battle battle)
     {
         //FIRES the event (whichever event is the last one stored in the _lastButtonClicked field in GameUI.
         ButtonClicked?.Invoke(lastButtonClicked);
+
+        CompleteTurn(battle);
     }
 
-    public void StartIndividualTurn(Character firstCharacter)
+    public void StartIndividualTurn(Character currentCharacter)
     {
         //check if currentCharacter is null. If it's not null, make it their turn.
-        if (firstCharacter == null)
+        if (currentCharacter == null)
         {
             return;
         }
 
         //assign the passed in character to the CurrentCharacter property.
         //this means store the supplied character in the battle's CurrentCharacter property.
-        CurrentCharacter = firstCharacter;
+        CurrentCharacter = currentCharacter;
 
         CurrentCharacter.IsTurn = true;
 
         //FIRES the event of the characters turn changing
         //? ensures there's an actual character and not null. Stops a null exception.
         //if there is a character, it makes it the firstCharacter
-        CharacterTurnChanged?.Invoke(firstCharacter);
+        CharacterTurnChanged?.Invoke(currentCharacter);
     }
 
     //NEW CODE WRITTEN 12/26/2026
@@ -162,8 +182,9 @@ public class Battle
 
         //change it to no longer this character's turn
         battle.CurrentCharacter.IsTurn = false;
-    }
 
+        AdvanceTurn(CurrentCharacter);
+    }
     public void RunBattle() 
     {
         while (!IsOver)

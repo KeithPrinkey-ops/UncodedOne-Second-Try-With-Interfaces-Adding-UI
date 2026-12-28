@@ -21,6 +21,7 @@ namespace GameUI
         //define a field that captures the last button clicked in the GameUI
         private ButtonActionType _lastButtonClicked;
 
+
         //properties
         public ButtonActionType LastButtonClicked { get; private set; }
 
@@ -71,10 +72,10 @@ namespace GameUI
 
         //NEW CODE WRITTEN 12/23/2026
         //attach the event CharacterTurnChanged to the method below.
-        private void HandleCharacterTurnChanged(Character firstCharacter)
+        private void HandleCharacterTurnChanged(Character currentCharacter)
         {
             //announce the character's turn
-            lblActionConfirmation.Text = $"It is {_battle.CurrentCharacter.CharacterName.ToString()}'s turn";
+            lblActionConfirmation.Text = $"It is {_battle.CurrentCharacter?.CharacterName.ToString()}'s turn";
         }
 
         //UPDATE UI method
@@ -104,6 +105,9 @@ namespace GameUI
             //calling UpdateUI() here removes duplicate code.
             UpdateUI();
 
+            //remove the text from the Label lblCharacterDidNothing
+            lblCharacterDidNothing.Text = "";
+
             //assign the TrueProgrammer's properties to the UI, left to right in UI
             lblHeroPartyChar1.Text = _battle.Heroes.Characters[0].CharacterName.ToString();
             lblHeroCharacter1MaxHP.Text = $"/ {_battle.Heroes.Characters[0].MaxHitPoints}";
@@ -125,20 +129,23 @@ namespace GameUI
         //Attack button
         private void btnStandardAtk_Click(object? sender, EventArgs e)
         {
-            //NEW CODE WRITTEN 12/27/2026
-            _battle.SubmitPlayerAction(ButtonActionType.AttackButton);
-
-
             //KEITH'S RECOMMENDED ATTACK BUTTON LOGIC (works)
             //use var for any atack
             //var's type is inferred by the compiler at compile time
             //compiler will infer attack variable as being of type IAction (since AttackAction is an implementation of IAction)
             //for now, only the TrueProgrammer attacks, since the concept of the character's current turn doesn't exist yet.
+
+
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
             attack.PerformAction(_battle, _battle.CurrentCharacter);
 
             UpdateUI();
+
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.AttackButton, _battle);
+
+
         }
 
         private void lblCharacterIsTurn_Click(object sender, EventArgs e)
@@ -149,9 +156,6 @@ namespace GameUI
         //this button performs a do nothing action by calling PerformAction
         private void btnDoNothing_Click(object? sender, EventArgs e)
         {
-            //NEW CODE WRITTEN 12/27/2026
-            _battle.SubmitPlayerAction(ButtonActionType.DoNothingButton);
-
 
             //first, need to declare a variable and instantiate a new DoNothing action
             //now the DoNothing object needs to perform the action
@@ -160,34 +164,42 @@ namespace GameUI
             doNothing.PerformAction(_battle, _battle.CurrentCharacter);
 
             //how do we reflect the text "{character.CharacterName} did NOTHING" in the UI?
-            lblCurrentCharacter.Text = _battle.CurrentCharacter.CharacterName.ToString() + " did NOTHING";
+            lblCharacterDidNothing.Text = _battle.CurrentCharacter.CharacterName.ToString() + " did NOTHING";
+
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.DoNothingButton, _battle);
+
+            
         }
 
         //this button performs an Equip action
         private void btnEquipGear_Click(object? sender, EventArgs e)
         {
-            //NEW CODE WRITTEN 12/27/2026
-            _battle.SubmitPlayerAction(ButtonActionType.EquipGearButton);
-
             //first, we need to declare a variable and instantiate a new EquipAction object
             var equip = new EquipGearAction();
 
             //have the equip action call perform action to perform it
             equip.PerformAction(_battle, _battle.CurrentCharacter);
 
+            UpdateUI();
+
             //to reflect the character equipping gear, the equipped item's name goes in brackets
             //next to the character's name. leave this for later...
 
-            UpdateUI();
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.EquipGearButton, _battle);
+
+            
         }
         private void btnGearBasedAttack_Click(object? sender, EventArgs e)
         {
-            //NEW CODE WRITTEN 12/27/2026
-            _battle.SubmitPlayerAction(ButtonActionType.GearBasedAttackButton);
-
-            //FILL IN METHOD LOGIC LATER...
+            //FILL IN METHOD LOGIC ABOVE LATER...
 
             UpdateUI();
+
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.GearBasedAttackButton, _battle);
+
         }
     }
 }

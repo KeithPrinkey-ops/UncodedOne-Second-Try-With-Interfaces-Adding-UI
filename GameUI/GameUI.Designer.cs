@@ -45,7 +45,7 @@
             btnStandardAtk = new Button();
             btnDoNothing = new Button();
             btnEquipGear = new Button();
-            lblCurrentCharacter = new Label();
+            lblCharacterDidNothing = new Label();
             btnGearBasedAttack = new Button();
             SuspendLayout();
             // 
@@ -201,14 +201,14 @@
             btnEquipGear.UseVisualStyleBackColor = true;
             btnEquipGear.Click += btnEquipGear_Click;
             // 
-            // lblCurrentCharacter
+            // lblCharacterDidNothing
             // 
-            lblCurrentCharacter.AutoSize = true;
-            lblCurrentCharacter.Location = new Point(52, 294);
-            lblCurrentCharacter.Name = "lblCurrentCharacter";
-            lblCurrentCharacter.Size = new Size(332, 25);
-            lblCurrentCharacter.TabIndex = 16;
-            lblCurrentCharacter.Text = "[character.CharacterName] did NOTHING";
+            lblCharacterDidNothing.AutoSize = true;
+            lblCharacterDidNothing.Location = new Point(52, 294);
+            lblCharacterDidNothing.Name = "lblCharacterDidNothing";
+            lblCharacterDidNothing.Size = new Size(361, 25);
+            lblCharacterDidNothing.TabIndex = 16;
+            lblCharacterDidNothing.Text = "It is [CurrentCharacter.CharacterName}'s turn";
             // 
             // btnGearBasedAttack
             // 
@@ -227,7 +227,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1609, 792);
             Controls.Add(btnGearBasedAttack);
-            Controls.Add(lblCurrentCharacter);
+            Controls.Add(lblCharacterDidNothing);
             Controls.Add(btnEquipGear);
             Controls.Add(btnDoNothing);
             Controls.Add(btnStandardAtk);
@@ -270,7 +270,7 @@
         private Button btnStandardAtk;
         private Button btnDoNothing;
         private Button btnEquipGear;
-        private Label lblCurrentCharacter;
+        private Label lblCharacterDidNothing;
         private Button btnGearBasedAttack;
     }
 }
