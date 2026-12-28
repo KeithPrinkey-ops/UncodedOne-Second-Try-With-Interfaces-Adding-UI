@@ -52,8 +52,11 @@ namespace GameUI
 
             //<listen for which button is clicked>
             //<execute that button's logic>
+            battle.SubmitPlayerAction(newGame.LastButtonClicked);
 
             battle.CompleteTurn(battle);
+
+
             //<character's turn has ended now>
             //<go to the next character in the Party>
             //battle.GetNextCharacter

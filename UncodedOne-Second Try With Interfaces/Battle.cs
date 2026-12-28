@@ -39,12 +39,15 @@ public class Battle
 
     //NEW CODE WRITTEN 12/26/2026
     //A WinForms Button.Click event uses the EventHandler delegate type for a Button.Click event.
-    public event EventHandler? AttackButtonClicked;
-    public event EventHandler? DoNothingButtonClicked;
-    public event EventHandler? EquipGearButtonClicked;
+    //public event EventHandler? AttackButtonClicked;
+    //public event EventHandler? DoNothingButtonClicked;
+    //public event EventHandler? EquipGearButtonClicked;
+    //public event EventHandler? GearBasedAttackButtonClicked;
 
+    //NEW CODE WRITTEN 12/27/2026
+    //refactoring events to use a parameter of type enumeration to capture all 4 button types above.
+    public event Action<ButtonActionType> ButtonClicked;
 
-    public event EventHandler? GearBasedAttackButtonClicked;
 
     //constructor
     public Battle(IPlayer player1, IPlayer player2, Party heroes, Party monsters)
@@ -53,7 +56,7 @@ public class Battle
         Player2 = player2;
         Heroes = heroes;
         Monsters = monsters;
-        Parties = new List<Party> { Heroes, Monsters };
+        Parties = new List<Party> { Heroes, Monsters };     
     }
 
     //LOOP FOR BATTLES
@@ -66,11 +69,29 @@ public class Battle
     //start battle and select first character. Done by StartBattle()
     //start turn. Done by StartInvidualTurn()
     //announces whose turn it is. Done by HandleCharacterTurnChanged() in GameUI class.
-    
-    //get a button handler
-    //handler performs chosen action, then requests turn completion
-    //completes turn should be separate method
-    //get next character for next turn
+
+    //define a button handler, HandleButtonClicked() in GameUI class (Separation of Concerns principle).
+    //define a method that listens to and returns which button the human player clicked - DONE (HandleButtonClicked)
+    //define a separate method in Battle that RECEIVES the choice of button the player clicked
+    //and FIRES the corresponding event - DONE (SubmitPlayerAction)
+    //handler performs chosen action, then main method requests turn completion.
+    //completes turn should be separate method - DONE (CompleteTurn)
+    //get next character for next turn - IN PROGRESS (GetNextCharacter)
+
+    /*
+    public Character GetNextCharacter()
+    {
+
+    }
+    */
+
+
+    public void SubmitPlayerAction(ButtonActionType lastButtonClicked)
+    {
+        //FIRES the event (whichever event is the last one stored in the _lastButtonClicked field in GameUI.
+        ButtonClicked?.Invoke(lastButtonClicked);
+    }
+
     public void StartIndividualTurn(Character firstCharacter)
     {
         //check if currentCharacter is null. If it's not null, make it their turn.
@@ -120,16 +141,15 @@ public class Battle
     //this method completes a given character's turn
     public void CompleteTurn(Battle battle)
     {
-        //how does this method know which button the player clicked?
-        //by listening to which button the human played clicked.
-
         //FIRES the event of the player clicking the Attack button
         //because the Button.Click event is of type EventHandler, when we Invoke the
         //AttackButtonClicked event, we must provide two arguments, since EventHandler delegate
         //types take two parameters.
-        //Gemini AI recommended supply this and EventArgs.Empty as argument (I don't know why).
+        //supply this (i.e. this battle object which is the sender to the GameUI)
+        //and EventArgs.Empty as argument. EventArgs.Empty is almost meaningless on its own,
+        //it just means there is no additional event data to be invoked.
+        /*
         AttackButtonClicked?.Invoke(this, EventArgs.Empty);
-
         //FIRES the event of the player clicking the DoNothing button
         DoNothingButtonClicked?.Invoke(this, EventArgs.Empty);
 
@@ -138,18 +158,11 @@ public class Battle
 
         //FIRES the event of Gear Based Attack button being clicked
         GearBasedAttackButtonClicked?.Invoke(this, EventArgs.Empty);
+        */
 
         //change it to no longer this character's turn
         battle.CurrentCharacter.IsTurn = false;
     }
-
-    /*
-    public Character GetNextCharacter()
-    {
-
-    }
-    */
-   
 
     public void RunBattle() 
     {

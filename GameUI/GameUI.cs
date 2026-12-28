@@ -17,7 +17,13 @@ namespace GameUI
         //fields
         private Battle _battle;
 
+        //NEW CODE WRITTEN 12/27/202
+        //define a field that captures the last button clicked in the GameUI
+        private ButtonActionType _lastButtonClicked;
+
         //properties
+        public ButtonActionType LastButtonClicked { get; private set; }
+
         //constructor
         public GameUI(Battle battle)
         {
@@ -33,25 +39,35 @@ namespace GameUI
             //+= here is not doing math. += is the event subscription operator
             _battle.CharacterTurnChanged += HandleCharacterTurnChanged;
 
-            //NEW CODE WRITTEN 12/26/2026
-            //SUBSCRIBES the HandleButtonClicked method to the event
-            //_battle.AttackButtonClicked += HandleAttackButtonClicked;
+            //NEW CODE WRITTEN 12/27/2026
+            //QUESTION: do I need a SUBSCRIPTION to the event HandleButtonClicked; ?
+            //technically I don't need GameUI to be a listener to HandleButtonClicked
+            //for the Invoke method in SubmitPlayerAction to compile.
 
+            //NEW CODE WRITTEN 12/26/2026
             //SUBSCRIBES the btnStandardAtk_Click to the button's Click event
-            _battle.AttackButtonClicked += btnStandardAtk_Click;
+            //_battle.AttackButtonClicked += btnStandardAtk_Click;
 
             //SUBSCRIBES the btnDoNothing_Click method to the button's Click event
             //do this by attaching the button's Click method to its Click event
-            _battle.DoNothingButtonClicked += btnDoNothing_Click;
+            //_battle.DoNothingButtonClicked += btnDoNothing_Click;
 
             //SUBSCRIBES the btnEquipGear_Click method to the EquipGearButtonClicked event
-            _battle.EquipGearButtonClicked += btnEquipGear_Click;
+            //_battle.EquipGearButtonClicked += btnEquipGear_Click;
 
             //SUBSCRIBES the btnGearBasedAttack_Click method to the GearBasedAttackButtonClicked event
-            _battle.GearBasedAttackButtonClicked += btnGearBasedAttack_Click;
+            //_battle.GearBasedAttackButtonClicked += btnGearBasedAttack_Click;
         }
 
         //methods
+
+        //NEW CODE WRITTEN 12/27/2026
+        //this method that listens to and captures which button the human player clicked from the field.
+        //it effectively captures/returns the action to supply to Battle later.
+        public ButtonActionType HandleButtonClicked()
+        {
+            return _lastButtonClicked;
+        }
 
         //NEW CODE WRITTEN 12/23/2026
         //attach the event CharacterTurnChanged to the method below.
@@ -109,17 +125,15 @@ namespace GameUI
         //Attack button
         private void btnStandardAtk_Click(object? sender, EventArgs e)
         {
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.AttackButton);
+
+
             //KEITH'S RECOMMENDED ATTACK BUTTON LOGIC (works)
             //use var for any atack
             //var's type is inferred by the compiler at compile time
             //compiler will infer attack variable as being of type IAction (since AttackAction is an implementation of IAction)
             //for now, only the TrueProgrammer attacks, since the concept of the character's current turn doesn't exist yet.
-            /*
-            var attack = new AttackAction(_trueProgrammer.StandardAttack, _enemySkeleton);
-            attack.PerformAction(_battle, _trueProgrammer);
-            UpdateUI(_battle);
-            */
-
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
             attack.PerformAction(_battle, _battle.CurrentCharacter);
@@ -135,6 +149,10 @@ namespace GameUI
         //this button performs a do nothing action by calling PerformAction
         private void btnDoNothing_Click(object? sender, EventArgs e)
         {
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.DoNothingButton);
+
+
             //first, need to declare a variable and instantiate a new DoNothing action
             //now the DoNothing object needs to perform the action
             var doNothing = new DoNothingAction();
@@ -148,6 +166,9 @@ namespace GameUI
         //this button performs an Equip action
         private void btnEquipGear_Click(object? sender, EventArgs e)
         {
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.EquipGearButton);
+
             //first, we need to declare a variable and instantiate a new EquipAction object
             var equip = new EquipGearAction();
 
@@ -161,7 +182,11 @@ namespace GameUI
         }
         private void btnGearBasedAttack_Click(object? sender, EventArgs e)
         {
-            //FILL IN LATER
+            //NEW CODE WRITTEN 12/27/2026
+            _battle.SubmitPlayerAction(ButtonActionType.GearBasedAttackButton);
+
+            //FILL IN METHOD LOGIC LATER...
+
             UpdateUI();
         }
     }
