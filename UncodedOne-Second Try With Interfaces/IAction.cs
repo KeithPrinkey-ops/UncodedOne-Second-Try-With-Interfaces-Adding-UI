@@ -79,44 +79,71 @@ namespace UncodedOne_Second_Try_With_Interfaces
     //THIRD IMPLEMENTATION of IAction
     //EquipAction class must define the bodies of IAction's members, aka their implementations.
     //EquipAction knows what gear is being equipped.
-
     public class EquipGearAction : IAction
     {
         //fields
         //properties
+        //events
+        //NEW CODE WRITTEN 12/28/2026
+        //this event captures when a character fails to equip gear b/c they have none in their gearCollection
+        public event Action<Character>? CharacterFailedGearEquip;
+
+        //this event captures when a character tries to equip gear when they already have gear equipped,
+        //that gear gets moved to their party's inventory
+        public event Action<Character>? CharacterGearMovedToInventory;
+
+        //this event captures when a character successfully equips gear from their party's collection
+        public event Action<Character>? CharacterGearEquipped;
+
         //constructor
         //methods
+
+        //NEW CODE WRITTEN 12/28/26
+        //Gemini AI re-wrote this PerformAction to cover all equipping cases
         public void PerformAction(Battle battle, Character character)
         {
-            //perform an EQUIP action.
-            //this action moves the gear FROM the Party's inventory (GearCollection) TO the Character (EquippedGear).
-            //assign this character's EquippedGear to the first item in the current Party's GearCollection.
+            var gearCollection = battle.GetPartyFor(character).GearCollection;
 
-            //A Sword is at index 0 of heroes GearCollection to start the game.
-
-            //if a character equips gear but already has something equipped, the previously equipped gear
-            //should move back to the party's shared inventory.
-            if (character.EquippedGear != null) //check if gear is already equipped
+            if (gearCollection.Count == 0)
             {
-                //add the equipped gear back to the party's shared inventory
-                battle.GetPartyFor(character).GearCollection[0] = character.EquippedGear;
-                Console.WriteLine($"Moved {character.EquippedGear.GearName} to inventory");
+                //this is the case where any character who already has gear equipped at the start
+                //of its turn, and no gear in its party's collection.
+                //when it clicks the Equip Button, to have unequip and move that equipped gear
+                //back to its party's shared gear collection.
+                if (character.EquippedGear is not null)
+                {
+                    var unequippedGear = character.EquippedGear;
+                    gearCollection.Add(unequippedGear);
+                    character.EquippedGear = null;
 
-                //set the character's equipped gear to null (default value for a user defined reference type).
-                character.EquippedGear = null;
+                    //UI displays: "moved GearName to inventory."
+                    CharacterGearMovedToInventory?.Invoke(character);
+                    return;
+                }
+                //this is the case where no gear is available.
+                //UI displays "CharacterName tried to equip gear, but no gear is available."
+                CharacterFailedGearEquip?.Invoke(character);
+                return;
             }
-            //equip the gear (regardless of prior equipped gear state).
-            character.EquippedGear = battle.GetPartyFor(character).GearCollection[0];
 
-            //remove the gear the character just equipped from the party's GearCollection (so other characters in that
-            //party cannot incorrectly equip the same gear item
-            battle.GetPartyFor(character).GearCollection.Remove(character.EquippedGear);
+            var nextGear = gearCollection[0];
+            gearCollection.RemoveAt(0);
 
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine($"{character.CharacterName} equipped {character.EquippedGear.GearName}.");
-            Console.WriteLine($"{character.CharacterName} can now " +
-                $"{character.EquippedGear.GearAttack.AttackName} with {character.EquippedGear.GearName}!");
-            Console.ForegroundColor = ConsoleColor.White;
+            if (character.EquippedGear is not null)
+            {
+                var previousGear = character.EquippedGear;
+                gearCollection.Add(previousGear);
+                CharacterGearMovedToInventory?.Invoke(character);
+            }
+
+            character.EquippedGear = nextGear;
+
+            //this is the case where character successfully equips gear
+            //UI displays "CharacterName equipped GearName."
+            if (character.EquippedGear is not null)
+            {
+                CharacterGearEquipped?.Invoke(character);
+            }
         }
     }
 

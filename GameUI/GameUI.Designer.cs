@@ -47,6 +47,7 @@
             btnEquipGear = new Button();
             lblCharacterDidNothing = new Label();
             btnGearBasedAttack = new Button();
+            lblCharacterEquippedGear = new Label();
             SuspendLayout();
             // 
             // lblHeroPartyChar1
@@ -66,7 +67,6 @@
             lblHeroPartyChar2.Size = new Size(76, 25);
             lblHeroPartyChar2.TabIndex = 1;
             lblHeroPartyChar2.Text = "[name2]";
-            lblHeroPartyChar2.Click += lblHeroPartyChar2_Click;
             // 
             // lblMonsterPartyChar1
             // 
@@ -94,7 +94,6 @@
             lblHero2CurrentHP.Size = new Size(110, 25);
             lblHero2CurrentHP.TabIndex = 4;
             lblHero2CurrentHP.Text = "[currentHP2]";
-            lblHero2CurrentHP.Click += label5_Click;
             // 
             // lblMonster1CurrentHP
             // 
@@ -134,7 +133,7 @@
             // 
             // btnStartGame
             // 
-            btnStartGame.Location = new Point(586, 599);
+            btnStartGame.Location = new Point(595, 685);
             btnStartGame.Margin = new Padding(3, 4, 3, 4);
             btnStartGame.Name = "btnStartGame";
             btnStartGame.Size = new Size(166, 29);
@@ -169,11 +168,10 @@
             lblActionConfirmation.Size = new Size(152, 25);
             lblActionConfirmation.TabIndex = 12;
             lblActionConfirmation.Text = "It is [IsTurn] turn...";
-            lblActionConfirmation.Click += lblCharacterIsTurn_Click;
             // 
             // btnStandardAtk
             // 
-            btnStandardAtk.Location = new Point(52, 360);
+            btnStandardAtk.Location = new Point(52, 432);
             btnStandardAtk.Name = "btnStandardAtk";
             btnStandardAtk.Size = new Size(205, 34);
             btnStandardAtk.TabIndex = 13;
@@ -183,7 +181,7 @@
             // 
             // btnDoNothing
             // 
-            btnDoNothing.Location = new Point(52, 418);
+            btnDoNothing.Location = new Point(52, 497);
             btnDoNothing.Name = "btnDoNothing";
             btnDoNothing.Size = new Size(205, 34);
             btnDoNothing.TabIndex = 14;
@@ -193,7 +191,7 @@
             // 
             // btnEquipGear
             // 
-            btnEquipGear.Location = new Point(52, 477);
+            btnEquipGear.Location = new Point(52, 563);
             btnEquipGear.Name = "btnEquipGear";
             btnEquipGear.Size = new Size(205, 34);
             btnEquipGear.TabIndex = 15;
@@ -206,13 +204,13 @@
             lblCharacterDidNothing.AutoSize = true;
             lblCharacterDidNothing.Location = new Point(52, 294);
             lblCharacterDidNothing.Name = "lblCharacterDidNothing";
-            lblCharacterDidNothing.Size = new Size(361, 25);
+            lblCharacterDidNothing.Size = new Size(393, 25);
             lblCharacterDidNothing.TabIndex = 16;
-            lblCharacterDidNothing.Text = "It is [CurrentCharacter.CharacterName}'s turn";
+            lblCharacterDidNothing.Text = "[CurrentCharacter.CharacterName} did NOTHING";
             // 
             // btnGearBasedAttack
             // 
-            btnGearBasedAttack.Location = new Point(52, 540);
+            btnGearBasedAttack.Location = new Point(52, 626);
             btnGearBasedAttack.Name = "btnGearBasedAttack";
             btnGearBasedAttack.Size = new Size(205, 34);
             btnGearBasedAttack.TabIndex = 17;
@@ -220,12 +218,22 @@
             btnGearBasedAttack.UseVisualStyleBackColor = true;
             btnGearBasedAttack.Click += btnGearBasedAttack_Click;
             // 
+            // lblCharacterEquippedGear
+            // 
+            lblCharacterEquippedGear.AutoSize = true;
+            lblCharacterEquippedGear.Location = new Point(55, 375);
+            lblCharacterEquippedGear.Name = "lblCharacterEquippedGear";
+            lblCharacterEquippedGear.Size = new Size(517, 25);
+            lblCharacterEquippedGear.TabIndex = 18;
+            lblCharacterEquippedGear.Text = "[CurrentCharacter.CharacterName] equipped a [Gear.GearName]!";
+            // 
             // GameUI
             // 
             AcceptButton = btnStartGame;
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1609, 792);
+            Controls.Add(lblCharacterEquippedGear);
             Controls.Add(btnGearBasedAttack);
             Controls.Add(lblCharacterDidNothing);
             Controls.Add(btnEquipGear);
@@ -272,6 +280,7 @@
         private Button btnEquipGear;
         private Label lblCharacterDidNothing;
         private Button btnGearBasedAttack;
+        private Label lblCharacterEquippedGear;
     }
 }
 

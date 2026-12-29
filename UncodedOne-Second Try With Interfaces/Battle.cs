@@ -20,10 +20,10 @@ public class Battle
     public Party Monsters { get; }
     public List<Party> Parties { get; set; }
 
-    //NEW CODE WRITTEN 12/23/2026
 
-    //NEW PROPERTY FOR UI TO WORK:
-    //this field tracks who the current character it is that is acting.
+    //NEW CODE WRITTEN 12/23/2026
+    //new property for UI to work:
+    //tracks who the current character it is that is acting.
     //restrict writes to this property to inside the Battle class only by making its setter private.
     public Character CurrentCharacter { get; private set; }
 
@@ -33,7 +33,7 @@ public class Battle
     //Action, which has no parameters.
     //but events can supply data as arguments to their listeners by using a delegate type that
     //includes parameters, like below. Where the delegate type is Action and the paramenter is Character.
-    public event Action <Character> CharacterTurnChanged;
+    public event Action<Character> CharacterTurnChanged;
 
     //NEW CODE WRITTEN 12/26/2026
     //A WinForms Button.Click event uses the EventHandler delegate type for a Button.Click event.
@@ -45,7 +45,6 @@ public class Battle
     //NEW CODE WRITTEN 12/27/2026
     //refactoring events to use a parameter of type enumeration to capture all 4 button types above.
     public event Action<ButtonActionType> ButtonClicked;
-
 
     //constructor
     public Battle(IPlayer player1, IPlayer player2, Party heroes, Party monsters)

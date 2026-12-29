@@ -17,10 +17,9 @@ namespace GameUI
         //fields
         private Battle _battle;
 
-        //NEW CODE WRITTEN 12/27/202
+        //NEW CODE WRITTEN 12/27/2026
         //define a field that captures the last button clicked in the GameUI
         private ButtonActionType _lastButtonClicked;
-
 
         //properties
         public ButtonActionType LastButtonClicked { get; private set; }
@@ -39,6 +38,7 @@ namespace GameUI
             //SUBSCRIBES the HandleCharacterTurnChanged method to the event
             //+= here is not doing math. += is the event subscription operator
             _battle.CharacterTurnChanged += HandleCharacterTurnChanged;
+
 
             //NEW CODE WRITTEN 12/27/2026
             //QUESTION: do I need a SUBSCRIPTION to the event HandleButtonClicked; ?
@@ -61,6 +61,29 @@ namespace GameUI
         }
 
         //methods
+
+        //NEW CODE WRITTEN 12/28/2026
+
+        public void HandleCharacterGearEquipped(Character currentCharacter)
+        {
+            lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} equipped " +
+                $"{_battle.CurrentCharacter.EquippedGear?.GearName.ToString()}.";
+        }
+
+        //this is the event handler method that listens to when a character moves their gear to inventory,
+        //and displays that message to the UI control label
+        public void HandleCharacterGearMovedToInventory(Character currentCharacter)
+        {
+            lblCharacterEquippedGear.Text = $"moved {_battle.GetPartyFor(currentCharacter).GearCollection[^1].GearName.ToString()} to inventory.";
+        }
+
+        //this is the event handler method that listens to when a character fails to equip gear,
+        //and displays that message to the UI control Label
+        public void HandleCharacterFailedGearEquip(Character currentCharacter)
+        {
+            lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} tried to equip gear, but no gear is available.";
+        }
+
 
         //NEW CODE WRITTEN 12/27/2026
         //this method that listens to and captures which button the human player clicked from the field.
@@ -89,16 +112,6 @@ namespace GameUI
             lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
         }
 
-        private void label5_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void UserInterface_Load(object sender, EventArgs e)
-        {
-
-        }
-
         private void btnStartGame_Click(object sender, EventArgs e)
         {
             //when the game starts, the current HP of all characters should be displayed. UpdateUI() does this.
@@ -121,11 +134,6 @@ namespace GameUI
             lblHeroCharacter3MaxHP.Text = $"/ {_battle.Monsters.Characters[0].MaxHitPoints}";
         }
 
-        private void lblHeroPartyChar2_Click(object sender, EventArgs e)
-        {
-
-        }
-
         //Attack button
         private void btnStandardAtk_Click(object? sender, EventArgs e)
         {
@@ -135,7 +143,6 @@ namespace GameUI
             //compiler will infer attack variable as being of type IAction (since AttackAction is an implementation of IAction)
             //for now, only the TrueProgrammer attacks, since the concept of the character's current turn doesn't exist yet.
 
-
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
             attack.PerformAction(_battle, _battle.CurrentCharacter);
@@ -144,13 +151,6 @@ namespace GameUI
 
             //NEW CODE WRITTEN 12/27/2026
             _battle.SubmitPlayerAction(ButtonActionType.AttackButton, _battle);
-
-
-        }
-
-        private void lblCharacterIsTurn_Click(object sender, EventArgs e)
-        {
-
         }
 
         //this button performs a do nothing action by calling PerformAction
@@ -163,33 +163,43 @@ namespace GameUI
             //this method doesn't know about TrueProgrammer
             doNothing.PerformAction(_battle, _battle.CurrentCharacter);
 
-            //how do we reflect the text "{character.CharacterName} did NOTHING" in the UI?
+            //reflect the text "{character.CharacterName} did NOTHING" in the UI
             lblCharacterDidNothing.Text = _battle.CurrentCharacter.CharacterName.ToString() + " did NOTHING";
 
             //NEW CODE WRITTEN 12/27/2026
             _battle.SubmitPlayerAction(ButtonActionType.DoNothingButton, _battle);
-
-            
         }
 
         //this button performs an Equip action
+
         private void btnEquipGear_Click(object? sender, EventArgs e)
         {
             //first, we need to declare a variable and instantiate a new EquipAction object
-            var equip = new EquipGearAction();
+            var equipGear = new EquipGearAction();
 
-            //have the equip action call perform action to perform it
-            equip.PerformAction(_battle, _battle.CurrentCharacter);
+            //NEW CODE WRITTEN 12/28/2026
+            //SUBSCRIBE the HandleCharacterFailedGearEquip method to the event.
+            //you can subscribe inside a method, not just inside a constructor.
+            equipGear.CharacterFailedGearEquip += HandleCharacterFailedGearEquip;
+
+            //SUBSCRIBE the HandleCharacterGearMovedToInventory method to the event.
+            equipGear.CharacterGearMovedToInventory += HandleCharacterGearMovedToInventory;
+
+            //SUBSCRIBE the HandleCharacterGearEquipped method to the event.
+            equipGear.CharacterGearEquipped += HandleCharacterGearEquipped;
+
+
+            //have the equip action object call perform action to perform it
+            //this action moves the gear FROM the Party's inventory (GearCollection) TO the Character (EquippedGear).
+            //assign this character's EquippedGear to the first item in the current Party's GearCollection.
+            equipGear.PerformAction(_battle, _battle.CurrentCharacter);
+
+            //reflect "character equipped a [Gear.GearName]!" in the UI
 
             UpdateUI();
 
-            //to reflect the character equipping gear, the equipped item's name goes in brackets
-            //next to the character's name. leave this for later...
-
             //NEW CODE WRITTEN 12/27/2026
             _battle.SubmitPlayerAction(ButtonActionType.EquipGearButton, _battle);
-
-            
         }
         private void btnGearBasedAttack_Click(object? sender, EventArgs e)
         {
@@ -199,7 +209,42 @@ namespace GameUI
 
             //NEW CODE WRITTEN 12/27/2026
             _battle.SubmitPlayerAction(ButtonActionType.GearBasedAttackButton, _battle);
-
         }
+
+        //this method runs when the battle is over.
+        //the purpose of UnsubscribeBattle() is to unsubscribe gameUI object from battle object b/c
+        //objects that stay subscribed will NOT get garbage collected.
+        //the event CharacterTurnChanged is an Action, which is a delegate type.
+        //a delegate is a reference type. this means the Action delegate backing CharacterTurnChanged
+        //will hold a reference to any object subscribed to it.
+        //that means a gameUI game object can survive in memory by being subscribed to an event and
+        //nothing else. if an object is accidentally surviving because of an event subscription alone,
+        //it is called an EVENT LEAK, which can cause a nasty bug.
+        public void UnsubscribeBattle()
+        {
+            //check for battle object being null. You can't unsubscribe from a null object
+            if (_battle != null)
+            {
+                //unsubscribe GameUI's event handler HandleCharacterTurnChanged() from the
+                //old battle object's CharacterTurnChanged event.
+                _battle.CharacterTurnChanged -= HandleCharacterTurnChanged;
+            }
+        }
+
+        //keeping this WinForms method for reference or later use only...
+        private void UserInterface_Load(object sender, EventArgs e)
+        {
+            //UserInterface_Load runs once right before the control is first displayed — typically
+            //used for initial data binding, layout tweaks, or starting state.
+            //it is a method that's subscribed to the Load event (shown in GameUI.Designer.cs).
+            //so when Load event FIRES, the UserInterface_Load method is called,
+            //and the code in the method below is executed.
+
+            //what is the UI's starting state?
+            //showing the values of the UI control's Text properties. This helps me stay oriented in UI layout.
+            //note, I wrote these Text properties are in GameUI.cs [Design], not in code in this class.
+            //HandleCharacterTurnChanged() handles and updates UI to display which character's turn it is.
+        }
+
     }
 }
