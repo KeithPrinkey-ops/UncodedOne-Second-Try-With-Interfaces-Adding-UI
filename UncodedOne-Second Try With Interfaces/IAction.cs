@@ -99,7 +99,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         //methods
 
         //NEW CODE WRITTEN 12/28/26
-        //Gemini AI re-wrote this PerformAction to cover all equipping cases
+        //Gemini AI re-wrote this PerformAction to cover all equipping cases.
         public void PerformAction(Battle battle, Character character)
         {
             var gearCollection = battle.GetPartyFor(character).GearCollection;
