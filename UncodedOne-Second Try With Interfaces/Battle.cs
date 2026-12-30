@@ -126,7 +126,6 @@ public class Battle
         StartIndividualTurn(nextCharacter); 
     }
 
-
     public void SubmitPlayerAction(ButtonActionType lastButtonClicked, Battle battle)
     {
         //FIRES the event (whichever event is the last one stored in the _lastButtonClicked field in GameUI.
