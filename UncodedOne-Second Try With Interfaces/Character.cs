@@ -84,7 +84,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         {
             get
             {
-                return 25;
+                return 5;
             }
         }
 

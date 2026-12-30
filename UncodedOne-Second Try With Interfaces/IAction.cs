@@ -38,6 +38,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         private IAttack _attack;
         private Character _target;
 
+
         //properties
         public int AttackDamage { get; }
 
@@ -64,14 +65,19 @@ namespace UncodedOne_Second_Try_With_Interfaces
             //Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
 
             //if character is dead, remove them from the game.
-            if (!_target.IsAlive)
+            //scenario 1 where the character at index 0 is killed and removed and the Party has one or more remaining living characters
+            //NEW CODE WRITTEN 12/30/2026
+            if (!_target.IsAlive )
             {
                 //get the target's party and remove the target from that party's list of characters.
+                //you remove a Character at index 0 with Remove(item), the Character item formerly at index 1
+                //shifts left to index 0, and the List<Characters> Count drops from 2 to 1.
                 battle.GetPartyFor(_target).Characters.Remove(_target);
 
+
                 //display text to illustrate character being removed from game.
-                Console.WriteLine($"{_target.CharacterName} has been defeated!");
-                Console.WriteLine();
+                //Console.WriteLine($"{_target.CharacterName} has been defeated!");
+                //Console.WriteLine();
             }
         }
     }
@@ -161,8 +167,6 @@ namespace UncodedOne_Second_Try_With_Interfaces
         //NEW CODE WRITTEN 12/29/2026
         //this event captures when a character uses an equipped gear's attack
         public event Action<Character>? CharacterUsedGearAttack;
-
-
 
         //constructor
         //when you create a new GearBasedAttackAction object, you need to provide its attack and target.

@@ -28,6 +28,11 @@ public class Battle
     public Character CurrentCharacter { get; private set; }
 
     //events
+    //NEW CODE WRITTEN 12/30/2026
+    public event Action<Battle> HeroesWon;
+    public event Action<Battle> MonstersWon;
+
+
     //this is an event with a parameter, which is why <Character> is written below.
     //not all events need parameters, and most use a pre-defined delegate type like
     //Action, which has no parameters.
@@ -74,6 +79,25 @@ public class Battle
     //handler performs chosen action, then main method requests turn completion.
     //completes turn should be separate method - DONE (CompleteTurn)
     //advance to the next character's turn - Done (AdvanceTurn)
+
+
+    //NEW CODE WRITTEN 12/30/2026
+    public void CheckBattleIsOver(Battle battle)
+    {
+        if (battle.IsOver)
+        {
+            if (Heroes.Characters.Count > 0)
+            {
+                //display "The heroes win. The Uncoded One was defeated!" to UI
+                //FIRES event of heroes winning
+                HeroesWon?.Invoke(battle);
+            }
+            else //display "The heroes lose. The Uncoded One's forces have prevailed..."
+                //FIRES event of monsters winning
+                MonstersWon?.Invoke(battle);
+                return;
+        }
+    }
 
     //Gemini AI wrote AdvanceTurn method below
     public void AdvanceTurn(Character currentCharacter)
@@ -181,6 +205,11 @@ public class Battle
 
         //change it to no longer this character's turn
         battle.CurrentCharacter.IsTurn = false;
+
+        //NEW CODE WRITTEN 12/30/2026
+        //method that should end battle if the last Attack button click killed the last living character
+        //in the CurrentCharacter's enemy Party.
+        battle.CheckBattleIsOver(battle);
 
         AdvanceTurn(CurrentCharacter);
     }

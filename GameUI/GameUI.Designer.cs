@@ -48,6 +48,7 @@
             lblCharacterDidNothing = new Label();
             btnGearBasedAttack = new Button();
             lblCharacterEquippedGear = new Label();
+            lblGameOverAnnouncer = new Label();
             SuspendLayout();
             // 
             // lblHeroPartyChar1
@@ -221,11 +222,20 @@
             // lblCharacterEquippedGear
             // 
             lblCharacterEquippedGear.AutoSize = true;
-            lblCharacterEquippedGear.Location = new Point(55, 375);
+            lblCharacterEquippedGear.Location = new Point(52, 335);
             lblCharacterEquippedGear.Name = "lblCharacterEquippedGear";
             lblCharacterEquippedGear.Size = new Size(517, 25);
             lblCharacterEquippedGear.TabIndex = 18;
             lblCharacterEquippedGear.Text = "[CurrentCharacter.CharacterName] equipped a [Gear.GearName]!";
+            // 
+            // lblGameOverAnnouncer
+            // 
+            lblGameOverAnnouncer.AutoSize = true;
+            lblGameOverAnnouncer.Location = new Point(52, 379);
+            lblGameOverAnnouncer.Name = "lblGameOverAnnouncer";
+            lblGameOverAnnouncer.Size = new Size(122, 25);
+            lblGameOverAnnouncer.TabIndex = 19;
+            lblGameOverAnnouncer.Text = "[battle.IsOver]";
             // 
             // GameUI
             // 
@@ -233,6 +243,7 @@
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1609, 792);
+            Controls.Add(lblGameOverAnnouncer);
             Controls.Add(lblCharacterEquippedGear);
             Controls.Add(btnGearBasedAttack);
             Controls.Add(lblCharacterDidNothing);
@@ -281,6 +292,7 @@
         private Label lblCharacterDidNothing;
         private Button btnGearBasedAttack;
         private Label lblCharacterEquippedGear;
+        private Label lblGameOverAnnouncer;
     }
 }
 

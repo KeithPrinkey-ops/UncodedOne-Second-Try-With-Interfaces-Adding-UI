@@ -35,6 +35,11 @@ namespace GameUI
             //instantiate a new HumanPlayer object
             HumanPlayer player = new HumanPlayer();
 
+
+            //NEW CODE WRITTEN 12/30/2026
+            _battle.HeroesWon += HandleGameOver;
+
+
             //NEW CODE WRITTEN 12/23/2026
             //SUBSCRIBES the HandleCharacterTurnChanged method to the event
             //+= here is not doing math. += is the event subscription operator
@@ -73,11 +78,20 @@ namespace GameUI
                 $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.AttackName} dealt" +
                 $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.Create().DamageDealt} damage to" +
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}." +
-                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}" + " is now at" + 
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}" + " is now at" +
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CurrentHitPoints} /" +
                 $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].MaxHitPoints} HP";
 
         }
+
+        //NEW CODE WRITTEN 12/30/2026
+        //this is the event handler that listens to when either the heroes or monsters party wins the battle
+        //and displays that message to the UI control Label
+        public void HandleGameOver(Battle battle)
+        {
+            lblGameOverAnnouncer.Text = "The heroes win. The Uncoded One was defeated!";
+        }
+
 
         //NEW CODE WRITTEN 12/28/2026
         //this is the event handler method that listens to when a character successfully equips gear
@@ -121,12 +135,23 @@ namespace GameUI
         //UPDATE UI method
         public void UpdateUI()
         {
-            //this method should also update currentHP of ALL characters on the screen
-            lblHero1CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
-            lblHero2CurrentHP.Text = _battle.Heroes.Characters[1].CurrentHitPoints.ToString();
+            if (!_battle.IsOver && _battle.Heroes.Characters.Count == 2)
+            {
+                //this method should also update currentHP of ALL characters on the screen
+                lblHero1CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
+                lblHero2CurrentHP.Text = _battle.Heroes.Characters[1].CurrentHitPoints.ToString();
 
-            //update the UI to show the results of the attackAction (i.e. HP decremented)
-            lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
+                //update the UI to show the results of the attackAction (i.e. HP decremented)
+                lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
+            }
+            else
+                //NEW CODE WRITTEN 12/30/2026
+                //now the heroes Skeleton has moved from Characters[1] to Characters[0]
+                lblHero2CurrentHP.Text = _battle.Heroes.Characters[0].CurrentHitPoints.ToString();
+
+                //update the UI to show the results of the attackAction (i.e. HP decremented)
+                lblMonster1CurrentHP.Text = _battle.Monsters.Characters[0].CurrentHitPoints.ToString();
+             
         }
 
         private void btnStartGame_Click(object sender, EventArgs e)
@@ -135,8 +160,11 @@ namespace GameUI
             //calling UpdateUI() here removes duplicate code.
             UpdateUI();
 
-            //remove the text from the Label lblCharacterDidNothing
+            //remove text from the Label where "CharacterName did NOTHING" displays in UI
             lblCharacterDidNothing.Text = "";
+
+            //remove text from the Label where gear based attack type, damage, and currentHP displays in UI
+            lblCharacterEquippedGear.Text = "";
 
             //assign the TrueProgrammer's properties to the UI, left to right in UI
             lblHeroPartyChar1.Text = _battle.Heroes.Characters[0].CharacterName.ToString();
@@ -159,6 +187,12 @@ namespace GameUI
             //var's type is inferred by the compiler at compile time
             //compiler will infer attack variable as being of type IAction (since AttackAction is an implementation of IAction)
             //for now, only the TrueProgrammer attacks, since the concept of the character's current turn doesn't exist yet.
+
+            //NEW CODE WRITTEN 12/30/2026
+            if (_battle.IsOver == true)
+            {
+                return;
+            }
 
             var attack = new AttackAction(_battle.CurrentCharacter.StandardAttack,
                     _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
@@ -274,5 +308,6 @@ namespace GameUI
             //HandleCharacterTurnChanged() handles and updates UI to display which character's turn it is.
         }
 
+       
     }
 }
