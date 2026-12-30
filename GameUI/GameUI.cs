@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using UncodedOne_Second_Try_With_Interfaces;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace GameUI
 {
@@ -61,9 +62,26 @@ namespace GameUI
         }
 
         //methods
+        //NEW CODE WRITTEN 12/28/2026
+        //this is the event handler method that listens to when a character attacks with gear
+        //and displays the attack name to the UI control Label
+        public void HandleCharacterUsedGearAttack(Character currentCharacter)
+        {
+            lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName} used" +
+                $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.AttackName} on" +
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}." +
+                $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.AttackName} dealt" +
+                $" {_battle.CurrentCharacter.EquippedGear?.GearAttack.Create().DamageDealt} damage to" +
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}." +
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CharacterName}" + " is now at" + 
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].CurrentHitPoints} /" +
+                $" {_battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0].MaxHitPoints} HP";
+
+        }
 
         //NEW CODE WRITTEN 12/28/2026
-
+        //this is the event handler method that listens to when a character successfully equips gear
+        //and displays that message to the UI control Label
         public void HandleCharacterGearEquipped(Character currentCharacter)
         {
             lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} equipped " +
@@ -71,7 +89,7 @@ namespace GameUI
         }
 
         //this is the event handler method that listens to when a character moves their gear to inventory,
-        //and displays that message to the UI control label
+        //and displays that message to the UI control Label
         public void HandleCharacterGearMovedToInventory(Character currentCharacter)
         {
             lblCharacterEquippedGear.Text = $"moved {_battle.GetPartyFor(currentCharacter).GearCollection[^1].GearName.ToString()} to inventory.";
@@ -83,7 +101,6 @@ namespace GameUI
         {
             lblCharacterEquippedGear.Text = $"{_battle.CurrentCharacter.CharacterName.ToString()} tried to equip gear, but no gear is available.";
         }
-
 
         //NEW CODE WRITTEN 12/27/2026
         //this method that listens to and captures which button the human player clicked from the field.
@@ -156,7 +173,6 @@ namespace GameUI
         //this button performs a do nothing action by calling PerformAction
         private void btnDoNothing_Click(object? sender, EventArgs e)
         {
-
             //first, need to declare a variable and instantiate a new DoNothing action
             //now the DoNothing object needs to perform the action
             var doNothing = new DoNothingAction();
@@ -171,7 +187,9 @@ namespace GameUI
         }
 
         //this button performs an Equip action
-
+        //Note: the gameUI object does NOT need to be unsubscribed from the equipGear object
+        //handler methods in the body of this method b/e when this btnEquipGear_Click() method returns,
+        //it drops the last reference to that equipGear object, so the object no longer exists in memory
         private void btnEquipGear_Click(object? sender, EventArgs e)
         {
             //first, we need to declare a variable and instantiate a new EquipAction object
@@ -188,13 +206,10 @@ namespace GameUI
             //SUBSCRIBE the HandleCharacterGearEquipped method to the event.
             equipGear.CharacterGearEquipped += HandleCharacterGearEquipped;
 
-
             //have the equip action object call perform action to perform it
             //this action moves the gear FROM the Party's inventory (GearCollection) TO the Character (EquippedGear).
             //assign this character's EquippedGear to the first item in the current Party's GearCollection.
             equipGear.PerformAction(_battle, _battle.CurrentCharacter);
-
-            //reflect "character equipped a [Gear.GearName]!" in the UI
 
             UpdateUI();
 
@@ -203,7 +218,20 @@ namespace GameUI
         }
         private void btnGearBasedAttack_Click(object? sender, EventArgs e)
         {
-            //FILL IN METHOD LOGIC ABOVE LATER...
+            //NEW CODE WRITTEN 12/29/2026
+            //added this null guard on EquippedGear so the compiler does not think EquippedGear
+            //can be null here, which would throw a NullReferenceException when .GearAttack is read.
+            if (_battle.CurrentCharacter.EquippedGear == null)
+            {
+                return;
+            }
+            var gearBasedAttack = new GearBasedAttackAction(_battle.CurrentCharacter.EquippedGear.GearAttack,
+                _battle.GetEnemyPartyFor(_battle.CurrentCharacter).Characters[0]);
+
+            //SUBSCRIBE the HandleCharacterUsedGearAttack method to the event
+            gearBasedAttack.CharacterUsedGearAttack += HandleCharacterUsedGearAttack;
+
+            gearBasedAttack.PerformAction(_battle, _battle.CurrentCharacter);
 
             UpdateUI();
 
@@ -214,7 +242,7 @@ namespace GameUI
         //this method runs when the battle is over.
         //the purpose of UnsubscribeBattle() is to unsubscribe gameUI object from battle object b/c
         //objects that stay subscribed will NOT get garbage collected.
-        //the event CharacterTurnChanged is an Action, which is a delegate type.
+        //the event CharacterTurnChanged is an Action, which is a pre-defined delegate type.
         //a delegate is a reference type. this means the Action delegate backing CharacterTurnChanged
         //will hold a reference to any object subscribed to it.
         //that means a gameUI game object can survive in memory by being subscribed to an event and

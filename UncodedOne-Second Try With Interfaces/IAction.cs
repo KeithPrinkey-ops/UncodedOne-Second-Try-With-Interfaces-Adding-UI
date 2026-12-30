@@ -59,9 +59,9 @@ namespace UncodedOne_Second_Try_With_Interfaces
             _target.CurrentHitPoints = _target.CurrentHitPoints - data.DamageDealt;
 
             //if character has no gear equipped, print the standard attack name to console
-            Console.WriteLine($"{character.CharacterName} used {_attack.AttackName} on {_target.CharacterName}");
-            Console.WriteLine($"{character.StandardAttack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
-            Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
+            //Console.WriteLine($"{character.CharacterName} used {_attack.AttackName} on {_target.CharacterName}");
+            //Console.WriteLine($"{character.StandardAttack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
+            //Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
 
             //if character is dead, remove them from the game.
             if (!_target.IsAlive)
@@ -99,7 +99,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
         //methods
 
         //NEW CODE WRITTEN 12/28/26
-        //Gemini AI re-wrote this PerformAction to cover all equipping cases.
+        //Gemini AI re-wrote this PerformAction to cover all equipping scenarios.
         public void PerformAction(Battle battle, Character character)
         {
             var gearCollection = battle.GetPartyFor(character).GearCollection;
@@ -110,7 +110,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
                 //of its turn, and no gear in its party's collection.
                 //when it clicks the Equip Button, to have unequip and move that equipped gear
                 //back to its party's shared gear collection.
-                if (character.EquippedGear is not null)
+                if (character.EquippedGear != null)
                 {
                     var unequippedGear = character.EquippedGear;
                     gearCollection.Add(unequippedGear);
@@ -129,7 +129,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
             var nextGear = gearCollection[0];
             gearCollection.RemoveAt(0);
 
-            if (character.EquippedGear is not null)
+            if (character.EquippedGear != null)
             {
                 var previousGear = character.EquippedGear;
                 gearCollection.Add(previousGear);
@@ -140,7 +140,7 @@ namespace UncodedOne_Second_Try_With_Interfaces
 
             //this is the case where character successfully equips gear
             //UI displays "CharacterName equipped GearName."
-            if (character.EquippedGear is not null)
+            if (character.EquippedGear != null)
             {
                 CharacterGearEquipped?.Invoke(character);
             }
@@ -157,6 +157,13 @@ namespace UncodedOne_Second_Try_With_Interfaces
         private Character _target;
 
         //properties
+        //events
+        //NEW CODE WRITTEN 12/29/2026
+        //this event captures when a character uses an equipped gear's attack
+        public event Action<Character>? CharacterUsedGearAttack;
+
+
+
         //constructor
         //when you create a new GearBasedAttackAction object, you need to provide its attack and target.
         public GearBasedAttackAction(IAttack attack, Character target)
@@ -177,13 +184,17 @@ namespace UncodedOne_Second_Try_With_Interfaces
                 //reduce the target's HP by the amount of data (local variable above)
                 _target.CurrentHitPoints = _target.CurrentHitPoints - data.DamageDealt;
 
-
                 //if character has gear equipped, use the gear's name to print to console
                 if (character.EquippedGear != null)
                 {
-                    Console.WriteLine($"{character.CharacterName} used {_attack.AttackName} on {_target.CharacterName}");
-                    Console.WriteLine($"{_attack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
-                    Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
+                    //NEW CODE WRITTEN 12/29/2026
+                    //FIRES the event of attacking with gear
+                    CharacterUsedGearAttack?.Invoke(character);
+
+
+                    //Console.WriteLine($"{character.CharacterName} used {_attack.AttackName} on {_target.CharacterName}");
+                    //Console.WriteLine($"{_attack.AttackName} dealt {data.DamageDealt} damage to {_target.CharacterName}");
+                    //Console.WriteLine($"{_target.CharacterName} is now at {_target.CurrentHitPoints}/{_target.MaxHitPoints} HP.");
                 }
 
                 //if character is dead, remove them from the game.
